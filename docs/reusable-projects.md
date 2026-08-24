@@ -16,10 +16,9 @@
 - [espressif/esp32-camera](https://github.com/espressif/esp32-camera)：官方摄像头驱动，支持 OV2640/OV3660。**直接复用**。
 - [mudassar-tamboli/ESP32-OV7670-WebSocket-Camera](https://github.com/mudassar-tamboli/ESP32-OV7670-WebSocket-Camera)：ESP32 摄像头 WebSocket 上传示例，可参考帧上传逻辑。
 
-## ESP32 蓝牙音频
+## ESP32 音频输出
 
-- [pschatzmann/ESP32-A2DP](https://github.com/pschatzmann/ESP32-A2DP)：ESP32 蓝牙 A2DP 库，支持 Arduino 与 PlatformIO。**直接复用**。
-- [WillyBilly06/esp32-a2dp-sink-with-LDAC-APTX-AAC](https://github.com/WillyBilly06/esp32-a2dp-sink-with-LDAC-APTX-AAC)：带 LDAC/APTX/AAC 的 A2DP sink 示例，可参考高质量音频配置。
+- 本方案使用 ESP32 原生 I2S 外设直接输出 PCM 到 MAX98357A 功放，无需额外音频库。
 
 ## ASR 与 TTS
 
@@ -33,6 +32,6 @@
 | 识别 | YOLO（主）+ ORB（备选） | 引入库 / 调用 |
 | RAG | 轻量自实现 + 资料注入 | 逻辑参考 |
 | 摄像头 | esp32-camera | 直接引入 |
-| 蓝牙音频 | ESP32-A2DP | 直接引入 |
+| 音频输出 | ESP32 原生 I2S + MAX98357A | 直接使用外设 |
 | ASR | faster-whisper | 直接引入 |
 | TTS | edge-tts | 直接引入 |

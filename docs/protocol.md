@@ -2,9 +2,9 @@
 
 ## 传输方式
 
-- 图片与音频上传：HTTP `multipart/form-data`，便于 ESP32 使用 `HTTPClient` 实现。
-- 实时音频流：可选 WebSocket，用于降低多次问答的往返延迟。
-- 所有接口返回 JSON，统一错误格式。
+- 图片上传：HTTP `multipart/form-data`。
+- 语音问答与音频下发：WebSocket，音频以 PCM 二进制帧下发。
+- 所有 HTTP 接口返回 JSON，统一错误格式。
 
 ## 通用响应
 
@@ -55,7 +55,7 @@ file: <jpeg bytes>
 
 响应 `data` 同识别接口中的 `artifact` 字段。
 
-### 3. 语音问答
+### 3. 语音问答（HTTP，仅返回文字）
 
 `POST /api/v1/ask`
 
@@ -73,35 +73,41 @@ audio: <audio bytes>          # 语音提问
 
 ```json
 {
-  "question": "这件文物是什么年代的？",
-  "answer": "根据馆藏资料，这件青铜爵属于商代晚期。",
   "artifact_id": "A0001",
-  "audio_url": "/api/v1/audio/a1b2c3d4.wav"
+  "question": "这件文物是什么年代的？",
+  "answer": "根据馆藏资料，这件青铜爵属于商代晚期。"
 }
 ```
 
-眼镜端随后下载 `audio_url` 指向的音频并蓝牙播放。
+语音回答的音频不通过该接口返回，而是通过 WebSocket 下发。
 
 ## WebSocket 协议
 
 `WS /ws/session?device_id=glass-001`
 
-客户端发送消息类型：
+客户端发送消息类型（文本帧，JSON）：
 
 ```json
-{"type": "image", "artifact_id": null, "payload": "<base64 jpeg>"}
-{"type": "audio", "artifact_id": "A0001", "payload": "<base64 audio>"}
-{"type": "text", "artifact_id": "A0001", "payload": "它有什么历史背景？"}
+{"type": "audio", "artifact_id": "A0001", "payload": "<base64 wav>"}
+{"type": "text", "artifact_id": "A0001", "text": "它有什么历史背景？"}
 ```
 
-服务端下发消息类型：
+服务端下发消息：
 
 ```json
-{"type": "recognized", "artifact_id": "A0001", "artifact": {...}}
 {"type": "answer", "artifact_id": "A0001", "question": "...", "answer": "..."}
-{"type": "audio", "format": "wav", "payload": "<base64 audio>"}
 {"type": "error", "message": "..."}
 ```
+
+服务端在 `answer` 之后，以**二进制帧**下发 PCM 音频流：
+
+```text
+format: s16le
+sample_rate: 16000
+channels: 1
+```
+
+眼镜端收到二进制帧后，直接通过 I2S 输出到 MAX98357A 功放播放。
 
 ## 错误码
 
@@ -109,6 +115,6 @@ audio: <audio bytes>          # 语音提问
 | --- | --- |
 | 40001 | 识别失败或未识别到文物 |
 | 40002 | 文物不存在 |
-| 40003 | 缺少 `artifact_id`，无法进行受限问答 |
+| 40003 | 缺少提问内容 |
 | 40004 | ASR / LLM / TTS 链路失败 |
 | 50000 | 服务器内部错误 |

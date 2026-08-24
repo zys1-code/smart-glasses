@@ -48,7 +48,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 ### 1. 准备工具
 
 - Arduino IDE（安装 ESP32 开发板支持）或 PlatformIO。
-- 安装依赖库：`esp32-camera`、`ESP32-A2DP`。
+- 安装依赖库：`esp32-camera`、`WebSockets`、`ArduinoJson`。
 
 ### 2. 配置
 

@@ -7,7 +7,7 @@ flowchart TB
     subgraph Device["设备层：ESP32-S3 眼镜端"]
         CAM[摄像头拍照]
         MIC[麦克风拾音]
-        BT[蓝牙 A2DP 音频播放]
+        SPK[I2S 功放 + 微型扬声器]
         NET[WiFi 传输]
     end
 
@@ -30,7 +30,7 @@ flowchart TB
     MIC --> NET --> API
     API --> REC --> DB
     API --> ASR --> RAG --> LLM --> TTS --> API
-    API --> NET --> BT
+    API --> NET --> SPK
     DB --> STORE
     RAG --> STORE
     LLM --> MODELS
@@ -48,7 +48,7 @@ flowchart TB
 | `wifi_manager` | 连接展厅 WiFi，维持连接 | Arduino `WiFi` |
 | `http_client` | 上传图片、上传音频、拉取音频 | `HTTPClient` |
 | `audio_input` | I2S 麦克风采集音频 | ESP32 `I2S` |
-| `bluetooth_audio` | 作为 A2DP sink 播放后端下发的音频 | `pschatzmann/ESP32-A2DP` |
+| `speaker_output` | I2S 输出 PCM 到 MAX98357A 功放 | ESP32 原生 I2S 驱动 |
 
 设备端**不运行**任何模型，只做采集、传输与播放。
 
@@ -84,7 +84,7 @@ flowchart TB
 2. 后端 ASR 转文字。
 3. 后端读取“当前文物 ID”对应的资料，构造 RAG 上下文。
 4. LLM 仅基于该文物资料回答。
-5. TTS 合成音频，返回给眼镜端蓝牙播放。
+5. TTS 合成 PCM 音频，通过 WebSocket 下发，眼镜端经 I2S 功放播放。
 
 ## 关键设计约束
 

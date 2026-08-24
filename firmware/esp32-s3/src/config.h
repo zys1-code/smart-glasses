@@ -25,10 +25,16 @@
 #define CAM_PIN_HREF 7
 #define CAM_PIN_PCLK 13
 
-// I2S 数字麦克风引脚（示例，按硬件调整）
-#define I2S_MIC_SCK 41
-#define I2S_MIC_WS 42
-#define I2S_MIC_SD 2
+// XIAO-S3 Sense 板载 I2S 数字麦克风（MSM261D3526H1CPM）
+#define I2S_MIC_SCK 8
+#define I2S_MIC_WS 9
+#define I2S_MIC_SD 7
+
+// I2S 扬声器（MAX98357A 功放，按实际接线调整）
+#define I2S_SPK_BCLK 1
+#define I2S_SPK_LRC 2
+#define I2S_SPK_DIN 3
+#define I2S_SPK_SD 4
 
 // 触发拍照的按键
 #define TRIGGER_BUTTON_PIN 0

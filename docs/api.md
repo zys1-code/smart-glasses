@@ -38,7 +38,7 @@
 
 **出参**：同识别接口中的 `artifact` 对象。
 
-## 3. 语音问答
+## 3. 语音问答（HTTP）
 
 `POST /api/v1/ask`
 
@@ -60,17 +60,30 @@
   "data": {
     "artifact_id": "A0001",
     "question": "这件文物是什么年代的？",
-    "answer": "根据馆藏资料，这件青铜爵属于商代晚期。",
-    "audio_url": "/api/v1/audio/xxxx.wav"
+    "answer": "根据馆藏资料，这件青铜爵属于商代晚期。"
   }
 }
 ```
 
-## 4. 下载合成音频
+该接口只返回文字答案；语音讲解音频由 WebSocket 下发。
 
-`GET /api/v1/audio/{audio_id}`
+## 4. WebSocket 音频问答
 
-返回音频文件二进制，`Content-Type: audio/wav`。
+`WS /ws/session?device_id=glass-001`
+
+客户端发送：
+
+```json
+{"type": "audio", "artifact_id": "A0001", "payload": "<base64 wav>"}
+```
+
+或：
+
+```json
+{"type": "text", "artifact_id": "A0001", "text": "它有什么历史背景？"}
+```
+
+服务端先返回文字 `answer`，随后下发 PCM 二进制帧（`s16le`，16kHz，单声道），供眼镜端 I2S 功放播放。
 
 ## 5. 健康检查
 

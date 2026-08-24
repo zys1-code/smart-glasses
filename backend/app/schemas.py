@@ -29,7 +29,6 @@ class AskData(BaseModel):
     artifact_id: str
     question: str
     answer: str
-    audio_url: str | None = None
 
 
 class AskForm(BaseModel):
