@@ -1,0 +1,22 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+python-multipart>=0.0.9
+httpx>=0.27
+pillow>=10.0
+numpy>=1.26
+
+# 识别（按需选择）
+opencv-python-headless>=4.9
+ultralytics>=8.2
+
+# ASR / TTS / LLM
+faster-whisper>=1.0
+edge-tts>=6.1
+openai>=1.40
+
+# 数据库（SQLite 内置，MySQL 生产可选）
+pymysql>=1.1
+
+# 测试
+pytest>=8.0
