@@ -9,6 +9,9 @@ venv/
 .ruff_cache/
 
 # 数据与模型（样例数据除外）
+data/*.db
+data/*.sqlite
+data/audio/
 backend/data/*.db
 backend/data/*.sqlite
 backend/models/
